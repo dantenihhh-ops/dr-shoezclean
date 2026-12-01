@@ -18,6 +18,9 @@ export interface Message {
   role: "user" | "assistant";
   content: string;
   showPricelist?: boolean;
+  normalized?: string;
+  correctionsCount?: number;
+  toolsUsed?: string[];
 }
 
 const QUICK_PROMPTS = [
@@ -114,6 +117,9 @@ export default function Chatbot({
           role: "assistant",
           content: replyText,
           showPricelist: Boolean(data?.showPricelist),
+          normalized: typeof data?.normalized === "string" ? data.normalized : undefined,
+          correctionsCount: Array.isArray(data?.corrections) ? data.corrections.length : 0,
+          toolsUsed: Array.isArray(data?.toolsUsed) ? data.toolsUsed : [],
         },
       ]);
     } catch {
@@ -316,6 +322,18 @@ export default function Chatbot({
                     msg.role === "user" ? "items-end" : "items-start"
                   } gap-2`}
                 >
+                  {msg.role === "assistant" &&
+                    msg.correctionsCount !== undefined &&
+                    msg.correctionsCount > 0 &&
+                    msg.normalized && (
+                      <div className="bg-[#FFFFFF] border border-[#000000] rounded-md px-2.5 py-1 text-[10px] font-semibold text-[#555555] max-w-[90%]">
+                        Dipahami: <span className="text-[#000000]">&ldquo;{msg.normalized}&rdquo;</span>
+                        {msg.toolsUsed && msg.toolsUsed.length > 0 && (
+                          <span className="text-[#960101]"> · MCP: {msg.toolsUsed[0]}</span>
+                        )}
+                      </div>
+                    )}
+
                   <div
                     className={`max-w-[90%] rounded-xl px-3.5 py-2.5 text-xs md:text-sm leading-relaxed whitespace-pre-line ${
                       msg.role === "user"
