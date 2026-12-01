@@ -2,20 +2,29 @@
 
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Robot, PaperPlaneTilt, X, ChatCircleDots } from "@phosphor-icons/react";
-import { BUSINESS_INFO } from "@/lib/services";
+import {
+  Robot,
+  PaperPlaneTilt,
+  X,
+  ChatCircleDots,
+  Tag,
+  Clock,
+  ArrowRight,
+} from "@phosphor-icons/react";
+import { BUSINESS_INFO, SERVICES } from "@/lib/services";
 
 export interface Message {
   id: string;
   role: "user" | "assistant";
   content: string;
+  showPricelist?: boolean;
 }
 
 const QUICK_PROMPTS = [
   "brpa hrga deep clean?",
+  "express 1 hari brp?",
   "dmn alamat tokonya?",
   "sol kuning bs bersih?",
-  "buka jam brp kak?",
 ];
 
 interface ChatbotProps {
@@ -34,7 +43,7 @@ export default function Chatbot({
     {
       id: "welcome",
       role: "assistant",
-      content: `Halo kak! Saya AI Receptionist ${BUSINESS_INFO.brand} (aktif 24 jam). Tanya apa saja soal daftar harga, estimasi selesai, atau rute ke Jl. Yusuf Bauty — boleh pakai singkatan ya!`,
+      content: `Halo kak! Saya AI Receptionist ${BUSINESS_INFO.brand} (aktif 24 jam). Klik tombol "Lihat Pricelist" untuk cek semua menu harga resmi (Deep Clean mulai 19K, Express 1 Hari, Unyellowing, Repaint, & Repair), atau tanya langsung pakai singkatan!`,
     },
   ]);
 
@@ -45,6 +54,25 @@ export default function Chatbot({
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages, isOpen]);
+
+  const showInteractivePricelist = () => {
+    setIsOpen(true);
+    const now = Date.now();
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `${now}-u-pl`,
+        role: "user",
+        content: "Lihat Pricelist & Menu Layanan Lengkap",
+      },
+      {
+        id: `${now}-a-pl`,
+        role: "assistant",
+        content: `Berikut Price List resmi ${BUSINESS_INFO.brand} (${BUSINESS_INFO.shortAddress}). Klik layanan mana saja untuk tanya detailnya:`,
+        showPricelist: true,
+      },
+    ]);
+  };
 
   const sendMessage = async (textToSend: string) => {
     const trimmed = textToSend.trim();
@@ -85,6 +113,7 @@ export default function Chatbot({
           id: `${Date.now()}-a`,
           role: "assistant",
           content: replyText,
+          showPricelist: Boolean(data?.showPricelist),
         },
       ]);
     } catch {
@@ -94,7 +123,7 @@ export default function Chatbot({
           id: `${Date.now()}-err`,
           role: "assistant",
           content:
-            "Koneksi terganggu sebentar kak. Silakan coba kirim ulang atau buka Google Maps ke Jl. Yusuf Bauty, Gowa.",
+            "Koneksi terganggu sebentar kak. Silakan coba kirim ulang atau hubungi WhatsApp 0821-4840-5389.",
         },
       ]);
     } finally {
@@ -102,7 +131,6 @@ export default function Chatbot({
     }
   };
 
-  // Handle package selection trigger from Catalog
   useEffect(() => {
     if (externalPrompt) {
       setIsOpen(true);
@@ -119,7 +147,7 @@ export default function Chatbot({
 
   return (
     <>
-      {/* Inline AI Receptionist Showcase Banner (matches Figcraft Design) */}
+      {/* Inline AI Receptionist Showcase Banner */}
       <section className="w-full bg-[#FFFFFF] py-14 md:py-20">
         <div className="max-w-7xl mx-auto px-5 md:px-10">
           <div className="bg-[#F7F7F7] border-2 border-[#000000] rounded-2xl p-6 md:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -131,11 +159,19 @@ export default function Chatbot({
                 Punya Pertanyaan di Luar Jam Buka Toko?
               </h2>
               <p className="mt-3 text-sm md:text-base text-[#555555] leading-relaxed">
-                Tidak perlu menunggu pagi untuk cek tarif atau tanya jenis bahan
-                sepatu. Asisten AI kami memahami singkatan serta bahasa sehari-hari
-                pelanggan Gowa &amp; Makassar dan menjawab otomatis dalam hitungan detik.
+                Tidak perlu menunggu pagi untuk cek tarif Deep Clean, Express 1 Hari,
+                Unyellowing, Repaint, maupun Repair. Klik menu pricelist atau ketik
+                pertanyaan singkat Anda langsung di bot.
               </p>
               <div className="mt-6 flex flex-wrap gap-2.5">
+                <button
+                  type="button"
+                  onClick={showInteractivePricelist}
+                  className="inline-flex items-center gap-1.5 bg-[#960101] hover:bg-[#750101] text-[#FFFFFF] border-2 border-[#000000] text-xs font-bold px-4 py-2 rounded-lg transition-colors duration-200"
+                >
+                  <Tag size={15} weight="bold" />
+                  <span>Lihat Pricelist di Bot</span>
+                </button>
                 {QUICK_PROMPTS.map((q) => (
                   <button
                     key={q}
@@ -166,32 +202,41 @@ export default function Chatbot({
               <div className="p-5 space-y-3">
                 <div className="flex justify-end">
                   <div className="bg-[#000000] text-[#FFFFFF] text-xs font-bold px-4 py-2.5 rounded-lg max-w-[80%]">
-                    brpa hrga cuci sepatu putih kusam?
+                    brpa hrga deep clean express 1 hari?
                   </div>
                 </div>
                 <div className="flex justify-start">
-                  <div className="bg-[#F7F7F7] border border-[#DDDDDD] text-[#000000] text-xs leading-relaxed px-4 py-3 rounded-lg max-w-[90%]">
-                    Halo kak! Untuk sepatu putih kusam kami sarankan paket{" "}
-                    <strong className="text-[#960101]">Unyellowing (Rp 45.000)</strong>{" "}
-                    atau <strong className="text-[#960101]">Deep Clean (Rp 30.000)</strong>.
-                    Lokasi workshop kami di Jl. Yusuf Bauty, Gowa!
+                  <div className="bg-[#F7F7F7] border border-[#DDDDDD] text-[#000000] text-xs leading-relaxed px-4 py-3 rounded-lg max-w-[92%]">
+                    Halo kak! Paket <strong className="text-[#960101]">Deep Clean Express (1 Hari)</strong>:
+                    Silver Rp 33.000, Gold Rp 35.000, Platinum Rp 38.000, White Shoes Rp 40.000.
+                    Untuk Regular (3–4 Hari) mulai Rp 19.000 saja!
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setIsOpen(true)}
-                  className="w-full mt-2 bg-[#000000] hover:bg-[#960101] text-[#FFFFFF] text-xs font-bold py-3 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center gap-2"
-                >
-                  <ChatCircleDots size={16} weight="bold" />
-                  <span>Mulai Chat Sekarang dengan Asisten AI</span>
-                </button>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={showInteractivePricelist}
+                    className="bg-[#960101] hover:bg-[#750101] text-[#FFFFFF] text-xs font-bold py-3 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center gap-2"
+                  >
+                    <Tag size={16} weight="bold" />
+                    <span>Menu Pricelist</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsOpen(true)}
+                    className="bg-[#000000] hover:bg-[#222222] text-[#FFFFFF] text-xs font-bold py-3 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center gap-2"
+                  >
+                    <ChatCircleDots size={16} weight="bold" />
+                    <span>Mulai Chat AI</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Floating Action Button (FAB) — Bottom Right Solid Red */}
+      {/* Floating Action Button (FAB) */}
       <motion.button
         type="button"
         whileHover={{ scale: 1.04 }}
@@ -224,7 +269,7 @@ export default function Chatbot({
             transition={{ duration: 0.25, ease: "easeOut" }}
             role="dialog"
             aria-label="Asisten AI dr.shoezclean"
-            className="fixed bottom-20 right-4 left-4 sm:left-auto sm:right-5 sm:w-[400px] z-50 bg-[#FFFFFF] border-2 border-[#000000] rounded-2xl overflow-hidden flex flex-col max-h-[75vh]"
+            className="fixed bottom-20 right-4 left-4 sm:left-auto sm:right-5 sm:w-[440px] z-50 bg-[#FFFFFF] border-2 border-[#000000] rounded-2xl overflow-hidden flex flex-col max-h-[80vh]"
           >
             {/* Header */}
             <div className="bg-[#960101] text-[#FFFFFF] px-4 py-3.5 flex items-center justify-between border-b-2 border-[#000000]">
@@ -235,32 +280,44 @@ export default function Chatbot({
                     AI Receptionist dr.shoezclean
                   </p>
                   <p className="text-[11px] font-medium text-[#FFFFFF]">
-                    Aktif 24 Jam · Otomatis Paham Singkatan
+                    Aktif 24 Jam · Menu Harga &amp; Konsultasi
                   </p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                aria-label="Tutup dialog"
-                className="p-1.5 rounded-md bg-[#000000] text-[#FFFFFF] hover:bg-[#222222]"
-              >
-                <X size={16} weight="bold" />
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={showInteractivePricelist}
+                  className="inline-flex items-center gap-1 bg-[#FFFFFF] text-[#000000] hover:bg-[#F7F7F7] px-2.5 py-1.5 rounded-md text-[11px] font-bold"
+                >
+                  <Tag size={13} weight="bold" className="text-[#960101]" />
+                  <span>Pricelist</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  aria-label="Tutup dialog"
+                  className="p-1.5 rounded-md bg-[#000000] text-[#FFFFFF] hover:bg-[#222222]"
+                >
+                  <X size={16} weight="bold" />
+                </button>
+              </div>
             </div>
 
             {/* Messages Container */}
             <div
               ref={scrollRef}
-              className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#FFFFFF] min-h-[260px]"
+              className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#FFFFFF] min-h-[280px]"
             >
               {messages.map((msg) => (
                 <div
                   key={msg.id}
-                  className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
+                  className={`flex flex-col ${
+                    msg.role === "user" ? "items-end" : "items-start"
+                  } gap-2`}
                 >
                   <div
-                    className={`max-w-[85%] rounded-xl px-3.5 py-2.5 text-xs md:text-sm leading-relaxed whitespace-pre-line ${
+                    className={`max-w-[90%] rounded-xl px-3.5 py-2.5 text-xs md:text-sm leading-relaxed whitespace-pre-line ${
                       msg.role === "user"
                         ? "bg-[#000000] text-[#FFFFFF] font-semibold"
                         : "bg-[#F7F7F7] border border-[#DDDDDD] text-[#000000]"
@@ -268,6 +325,77 @@ export default function Chatbot({
                   >
                     {msg.content}
                   </div>
+
+                  {/* Embedded Interactive Pricelist Menu inside Bot */}
+                  {msg.showPricelist && (
+                    <div className="w-full bg-[#FFFFFF] border-2 border-[#000000] rounded-xl overflow-hidden">
+                      <div className="bg-[#000000] text-[#FFFFFF] px-3.5 py-2 flex items-center justify-between">
+                        <span className="text-[11px] font-bold uppercase tracking-wider">
+                          Price List Resmi dr.shoezclean
+                        </span>
+                        <span className="text-[10px] font-bold text-[#FFFFFF] bg-[#960101] px-2 py-0.5 rounded">
+                          {SERVICES.length} Layanan
+                        </span>
+                      </div>
+                      <div className="divide-y divide-[#DDDDDD]">
+                        {SERVICES.map((svc) => (
+                          <button
+                            key={svc.id}
+                            type="button"
+                            onClick={() =>
+                              sendMessage(`Kak, info detail dan harga ${svc.name}`)
+                            }
+                            className="w-full text-left px-3.5 py-3 bg-[#FFFFFF] hover:bg-[#F7F7F7] transition-colors"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <span className="text-xs font-bold text-[#000000]">
+                                  {svc.name}
+                                </span>
+                                {svc.bestSeller && (
+                                  <span className="text-[9px] font-bold uppercase bg-[#960101] text-[#FFFFFF] px-1.5 py-0.5 rounded">
+                                    Terlaris
+                                  </span>
+                                )}
+                              </div>
+                              <div className="shrink-0 flex items-center gap-1.5">
+                                <span className="text-xs font-bold text-[#960101]">
+                                  {svc.startingPrice}
+                                </span>
+                                <ArrowRight size={13} weight="bold" className="text-[#000000]" />
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-1 text-[10px] text-[#555555] mt-0.5">
+                              <Clock size={11} weight="bold" className="text-[#960101]" />
+                              <span>{svc.duration}</span>
+                              <span>·</span>
+                              <span>{svc.shortLabel}</span>
+                            </div>
+
+                            {/* Sub-tier prices summary */}
+                            <div className="mt-2 flex flex-wrap gap-1.5">
+                              {svc.tiers.map((t) => (
+                                <span
+                                  key={t.label}
+                                  className="inline-block bg-[#F7F7F7] border border-[#DDDDDD] rounded px-1.5 py-0.5 text-[10px] text-[#000000]"
+                                >
+                                  {t.label}:{" "}
+                                  <strong className="text-[#960101]">
+                                    {t.price.replace("Rp ", "").replace(".000", "K")}
+                                  </strong>
+                                </span>
+                              ))}
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                      <div className="bg-[#F7F7F7] border-t border-[#DDDDDD] px-3.5 py-2 text-[10px] font-bold text-[#555555] flex items-center justify-between">
+                        <span>WA Resmi: {BUSINESS_INFO.whatsappDisplay}</span>
+                        <span>IG/TikTok: {BUSINESS_INFO.instagram}</span>
+                      </div>
+                    </div>
+                  )}
                 </div>
               ))}
               {loading && (
@@ -281,6 +409,14 @@ export default function Chatbot({
 
             {/* Quick Suggestion Chips */}
             <div className="px-3 py-2 bg-[#F7F7F7] border-t border-[#DDDDDD] flex gap-2 overflow-x-auto">
+              <button
+                type="button"
+                onClick={showInteractivePricelist}
+                className="shrink-0 inline-flex items-center gap-1 bg-[#960101] border border-[#000000] hover:bg-[#750101] text-[#FFFFFF] text-[11px] font-bold px-2.5 py-1 rounded-md transition-colors duration-150"
+              >
+                <Tag size={12} weight="bold" />
+                <span>Lihat Pricelist</span>
+              </button>
               {QUICK_PROMPTS.map((q) => (
                 <button
                   key={q}
@@ -302,7 +438,7 @@ export default function Chatbot({
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ketik pertanyaan (cth: brpa hrga dc?)..."
+                placeholder="Ketik pertanyaan (cth: pricelist / brpa dc?)..."
                 className="flex-1 bg-[#FFFFFF] border-2 border-[#DDDDDD] focus:border-[#000000] rounded-lg px-3 py-2.5 text-xs md:text-sm text-[#000000] placeholder:text-[#888888] focus:outline-none"
               />
               <button

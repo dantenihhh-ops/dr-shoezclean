@@ -16,6 +16,10 @@ const SLANG_MAP: Record<string, string> = {
   fc: "fast clean",
   uy: "unyellowing",
   rp: "repaint",
+  exp: "express",
+  ekspres: "express",
+  kilat: "express",
+  reg: "regular",
   dmn: "dimana",
   dmna: "dimana",
   almt: "alamat",
@@ -30,7 +34,6 @@ const SLANG_MAP: Record<string, string> = {
   ksm: "kusam",
   kotor: "kotor",
   lm: "lama",
-  brp_hari: "berapa hari",
   bka: "buka",
   ttp: "tutup",
   mlm: "malam",
@@ -69,20 +72,28 @@ function buildLocalFallbackReply(rawMessage: string): string {
 
   // Greeting
   if (
-    /^(halo|hai|hi|assalamualaikum|permisi|pagi|siang|sore|malam|p|tes)/.test(text) &&
+    /^(halo|hai|hi|assalamualaikum|permisi|pagi|siang|sore|malam|p|tes)\b/.test(text) &&
     text.split(" ").length <= 3
   ) {
-    return `Halo kak! Selamat datang di AI Receptionist ${BUSINESS_INFO.brand}. Ada yang bisa kami bantu soal harga cuci sepatu, estimasi pengerjaan, atau rute menuju workshop kami di ${BUSINESS_INFO.shortAddress}?`;
+    return `Halo kak! Selamat datang di AI Receptionist ${BUSINESS_INFO.brand}. Kakak mau cek Price List resmi, tanya estimasi paket Express 1 Hari, atau butuh rute ke ${BUSINESS_INFO.shortAddress}?`;
   }
 
-  // Deep Clean
+  // Deep Clean (Regular vs Express)
   if (text.includes("deep clean") || text.includes("cuci total") || text.includes("luar dalam")) {
-    return "Halo kak! Untuk paket **Deep Clean** (Best Seller) tarifnya **Rp 30.000**. Sudah termasuk pembersihan total upper, bagian dalam, insole, outsole, tali sepatu, serta cairan antibakteri. Estimasi pengerjaan **2 – 3 Hari**. Langsung bawa ke workshop kami di Jl. Yusuf Bauty, Gowa ya!";
+    if (text.includes("express") || text.includes("1 hari") || text.includes("cepat") || text.includes("besok")) {
+      return "Paket **Deep Clean Express (Selesai 1 Hari)** kak:\n• Silver: Rp 33.000\n• Gold: Rp 35.000\n• Platinum: Rp 38.000\n• White Shoes: Rp 40.000\nSudah termasuk cuci luar-dalam + antibakteri ya kak!";
+    }
+    return "Berikut tarif **Deep Clean (Cuci Luar Dalam)** kak:\n• **Regular (3–4 Hari)**: Silver 19K · Gold 22K · Platinum 25K · White Shoes 26K\n• **Express (1 Hari)**: Silver 33K · Gold 35K · Platinum 38K · White Shoes 40K\nKakak mau pilih yang Regular atau Express 1 Hari?";
   }
 
-  // Fast Clean
-  if (text.includes("fast clean") || text.includes("cuci cepat") || text.includes("kilat")) {
-    return "Paket **Fast Clean** tarifnya **Rp 20.000** kak. Fokus membersihkan bagian upper dan midsole luar dengan estimasi pengerjaan **1 – 2 Hari**. Cocok untuk sepatu harian yang baru kena debu atau lumpur ringan.";
+  // Fast Clean (Express 1 Hari)
+  if (text.includes("fast clean") || text.includes("cuci luar saja")) {
+    return "Paket **Fast Clean (Cuci Luar Saja — Express 1 Hari)** kak:\n• Silver: Rp 27.000\n• Gold: Rp 29.000\n• Platinum: Rp 31.000\n• White Shoes: Rp 33.000\nCocok kalau butuh cepat hanya cuci bagian luar sepatu!";
+  }
+
+  // Express general
+  if (text.includes("express") || text.includes("1 hari") || text.includes("sehari")) {
+    return "Kami punya 2 pilihan **Express 1 Hari Selesai** kak:\n1. **Fast Clean Express** (Cuci Luar Saja): 27K – 33K\n2. **Deep Clean Express** (Cuci Luar Dalam): 33K – 40K\nTersedia kategori Silver, Gold, Platinum, dan White Shoes.";
   }
 
   // Unyellowing
@@ -91,14 +102,19 @@ function buildLocalFallbackReply(rawMessage: string): string {
     text.includes("kuning") ||
     text.includes("kusam") ||
     text.includes("menguning") ||
-    text.includes("putih")
+    text.includes("midsole")
   ) {
-    return "Untuk sol atau sepatu putih yang menguning/kusam akibat oksidasi, kami rekomendasikan paket **Unyellowing (Rp 45.000, estimasi 3 – 4 Hari)**. Jika hanya noda kotor biasa di permukaan, paket **Deep Clean (Rp 30.000)** sudah sangat ampuh kak!";
+    return "Untuk midsole yang menguning/kusam, kami ada paket **Unyellowing (Midsole Balik Putih)** tarif **Premium Rp 40.000** dengan estimasi pengerjaan **4 – 6 Hari** kak!";
   }
 
   // Repaint
   if (text.includes("repaint") || text.includes("cat") || text.includes("pudar") || text.includes("luntur")) {
-    return "Untuk warna sepatu yang sudah pudar atau ingin dicat ulang, kami punya layanan **Repaint** seharga **Rp 75.000** dengan estimasi **4 – 5 Hari** (aman untuk bahan canvas, suede, maupun kulit/leather).";
+    return "Untuk layanan **Repaint (7 – 10 Hari)** tarif resminya:\n• Mid Sole: Rp 100.000\n• Canvas / Mesh: Rp 120.000\n• Checkerboard: Rp 130.000\n• Suede: Rp 150.000\nMau konsultasi warna sepatu kakak lewat WA di 0821-4840-5389?";
+  }
+
+  // Repair (Lem / Ganti Sol / Jahit)
+  if (text.includes("repair") || text.includes("lem") || text.includes("reglue") || text.includes("jahit") || text.includes("jebol") || text.includes("rusak") || text.includes("ganti sol")) {
+    return "Kami melayani **Repair Sepatu (7 – 10 Hari)** untuk **Lem (Reglue), Ganti Sol, dan Jahit Sepatu** kak. Tarifnya menyesuaikan tingkat kerusakan — silakan kirim foto sepatunya ke WhatsApp resmi **0821-4840-5389** atau bawa langsung ke workshop Jl. Yusuf Bauty.";
   }
 
   // Price / Pricelist general
@@ -111,8 +127,8 @@ function buildLocalFallbackReply(rawMessage: string): string {
     text.includes("katalog") ||
     text.includes("paket")
   ) {
-    const list = SERVICES.map((s) => `• ${s.name}: ${s.price} (${s.duration})`).join("\n");
-    return `Berikut daftar harga resmi ${BUSINESS_INFO.brand} kak:\n${list}\n\nSemua tarif transparan tanpa biaya tambahan tersembunyi. Kakak mau konsultasikan kondisi sepatunya yang mana?`;
+    const list = SERVICES.map((s) => `• ${s.name}: ${s.startingPrice} (${s.duration})`).join("\n");
+    return `Berikut ringkasan Price List resmi ${BUSINESS_INFO.brand} kak:\n${list}\n\nLihat tabel lengkap di kartu Pricelist di bawah ya!`;
   }
 
   // Location / Maps / Address
@@ -125,7 +141,7 @@ function buildLocalFallbackReply(rawMessage: string): string {
     text.includes("rute") ||
     text.includes("posisi")
   ) {
-    return `Workshop ${BUSINESS_INFO.brand} berlokasi di **${BUSINESS_INFO.address}**. Kakak bisa langsung klik tombol "Petunjuk Rute Maps" di website ini agar langsung diarahkan lewat Google Maps.`;
+    return `Workshop ${BUSINESS_INFO.brand} berlokasi di **${BUSINESS_INFO.address}**. Kakak bisa klik tombol "Petunjuk Rute Maps" di website ini atau hubungi WA **${BUSINESS_INFO.whatsappDisplay}**.`;
   }
 
   // Operational Hours
@@ -136,34 +152,37 @@ function buildLocalFallbackReply(rawMessage: string): string {
     text.includes("operasional") ||
     text.includes("hari")
   ) {
-    return `Workshop fisik kami buka setiap hari pukul **${BUSINESS_INFO.hours}** kak. Untuk konsultasi lewat AI website ini aktif **${BUSINESS_INFO.aiHours}** sehingga kakak bisa tanya kapan saja bahkan di malam hari.`;
+    return `Workshop fisik kami buka setiap hari pukul **${BUSINESS_INFO.hours}** WITA kak. Asisten AI di website ini aktif **${BUSINESS_INFO.aiHours}**.`;
   }
 
-  // Payment / Booking / Antar Jemput
+  // Payment
   if (
     text.includes("bayar") ||
     text.includes("qris") ||
     text.includes("transfer") ||
     text.includes("cash") ||
-    text.includes("kasir") ||
-    text.includes("order") ||
-    text.includes("pesan")
+    text.includes("kasir")
   ) {
-    return "Untuk transaksi dan pembayaran dilakukan langsung saat drop/ambil sepatu di kasir workshop Jl. Yusuf Bauty (menerima **Tunai & QRIS**). Kakak tidak perlu bayar DP online, cukup bawa sepatunya langsung ke toko atau chat admin via WhatsApp untuk janjian.";
+    return "Pembayaran dilakukan langsung di kasir workshop Jl. Yusuf Bauty (menerima **Tunai & QRIS**) saat drop atau ambil sepatu kak.";
   }
 
-  // Suede / Leather / Material care
-  if (text.includes("suede") || text.includes("kulit") || text.includes("leather") || text.includes("kanvas") || text.includes("canvas")) {
-    return "Kami menerapkan metode *material-specific care* kak! Sepatu bahan suede, kulit (leather), maupun kanvas ditangani dengan sikat dan sabun khusus sesuai karakteristik bahannya agar warna dan lem sepatu tetap aman. Disarankan pilih **Deep Clean (Rp 30.000)**.";
-  }
+  return `Terima kasih sudah menghubungi ${BUSINESS_INFO.brand}! Kami melayani Deep Clean Regular (mulai 19K), Express 1 Hari (mulai 27K), Unyellowing (40K), Repaint (mulai 100K), dan Repair. Klik tombol **Pricelist** di atas atau hubungi WA **${BUSINESS_INFO.whatsappDisplay}** ya kak!`;
+}
 
-  // Duration
-  if (text.includes("lama") || text.includes("selesai") || text.includes("estimasi")) {
-    return "Estimasi pengerjaan kami: Fast Clean (1–2 hari), Deep Clean (2–3 hari), Unyellowing (3–4 hari), dan Repaint (4–5 hari) kak, tergantung tingkat noda dan kondisi bahan agar pengeringannya maksimal tanpa merusak lem.";
-  }
-
-  // Default fallback
-  return `Terima kasih sudah menghubungi ${BUSINESS_INFO.brand}! Kami melayani Fast Clean (Rp 20rb), Deep Clean (Rp 30rb), Unyellowing (Rp 45rb), dan Repaint (Rp 75rb) di **${BUSINESS_INFO.shortAddress}** (Buka ${BUSINESS_INFO.hours}). Kakak boleh tanyakan soal harga paket, jenis bahan sepatu, atau rute menuju toko ya!`;
+function wantsPricelist(normalizedText: string): boolean {
+  return (
+    normalizedText.includes("pricelist") ||
+    normalizedText.includes("daftar harga") ||
+    normalizedText.includes("menu harga") ||
+    normalizedText.includes("list harga") ||
+    normalizedText.includes("katalog") ||
+    (normalizedText.includes("harga") &&
+      !normalizedText.includes("deep clean") &&
+      !normalizedText.includes("fast clean") &&
+      !normalizedText.includes("unyellowing") &&
+      !normalizedText.includes("repaint") &&
+      !normalizedText.includes("repair"))
+  );
 }
 
 export async function POST(req: NextRequest) {
@@ -176,31 +195,31 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Pesan tidak boleh kosong." }, { status: 400 });
     }
 
+    const normalized = normalizeIndonesianSlang(message);
+    const showPricelist = wantsPricelist(normalized);
+
     const apiKey = process.env.GEMINI_API_KEY;
     if (apiKey) {
       try {
-        const systemInstruction = `Kamu adalah AI Receptionist resmi dr.shoezclean yang beroperasi 24 jam untuk melayani pelanggan di Gowa & Makassar.
-Karakteristik jawaban: ramah, ringkas, informatif, memakai sapaan "kak", paham bahasa gaul, singkatan, dan typo (seperti brpa=berapa, hrga=harga, dc=deep clean, fc=fast clean, dmn=dimana, ces/ta).
-Data resmi dr.shoezclean:
+        const systemInstruction = `Kamu adalah AI Receptionist resmi dr.shoezclean yang beroperasi 24 jam di Gowa.
+Data resmi:
 - Alamat: ${BUSINESS_INFO.address}
-- Jam Buka Workshop: ${BUSINESS_INFO.hours} (Setiap Hari)
-- Pembayaran: Tunai & QRIS langsung di kasir workshop (tidak ada transaksi online di website).
-- Layanan & Harga:
-  1. Fast Clean: Rp 20.000 (1–2 Hari) — upper & midsole luar.
-  2. Deep Clean (Best Seller): Rp 30.000 (2–3 Hari) — total luar, dalam, insole, sol & tali + antibakteri.
-  3. Unyellowing: Rp 45.000 (3–4 Hari) — hilangkan kuning oksidasi pada sol karet.
-  4. Repaint: Rp 75.000 (4–5 Hari) — cat ulang warna pudar canvas/leather/suede.
-Jawab secara langsung maksimal 3-4 kalimat agar nyaman dibaca di mobile.`;
+- Jam Buka: ${BUSINESS_INFO.hours} | WhatsApp: ${BUSINESS_INFO.whatsappDisplay} | IG/TikTok: ${BUSINESS_INFO.instagram}
+- Price List Resmi:
+  1. Deep Clean Regular (3-4 Hari): Silver 19K, Gold 22K, Platinum 25K, White Shoes 26K
+  2. Deep Clean Express (1 Hari): Silver 33K, Gold 35K, Platinum 38K, White Shoes 40K
+  3. Fast Clean Express (1 Hari): Silver 27K, Gold 29K, Platinum 31K, White Shoes 33K
+  4. Unyellowing Premium (4-6 Hari): 40K
+  5. Repaint (7-10 Hari): Mid Sole 100K, Canvas/Mesh 120K, Checkerboard 130K, Suede 150K
+  6. Repair (7-10 Hari): Lem, Ganti Sol, Jahit (sesuai kondisi)
+Jawab ramah memakai sapaan "kak" dan pahami singkatan/typo.`;
 
         const contents = [
           ...history.map((m) => ({
             role: m.role === "assistant" ? "model" : "user",
             parts: [{ text: m.content }],
           })),
-          {
-            role: "user",
-            parts: [{ text: message }],
-          },
+          { role: "user", parts: [{ text: message }] },
         ];
 
         const geminiRes = await fetch(
@@ -211,7 +230,7 @@ Jawab secara langsung maksimal 3-4 kalimat agar nyaman dibaca di mobile.`;
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: systemInstruction }] },
               contents,
-              generationConfig: { temperature: 0.4, maxOutputTokens: 300 },
+              generationConfig: { temperature: 0.4, maxOutputTokens: 350 },
             }),
           }
         );
@@ -222,20 +241,22 @@ Jawab secara langsung maksimal 3-4 kalimat agar nyaman dibaca di mobile.`;
           if (reply) {
             return NextResponse.json({
               reply,
-              normalized: normalizeIndonesianSlang(message),
+              normalized,
+              showPricelist,
               engine: "gemini",
             });
           }
         }
       } catch {
-        // Fall through cleanly to local normalizer engine
+        // Fall through to local engine
       }
     }
 
     const reply = buildLocalFallbackReply(message);
     return NextResponse.json({
       reply,
-      normalized: normalizeIndonesianSlang(message),
+      normalized,
+      showPricelist,
       engine: "local-normalizer",
     });
   } catch {

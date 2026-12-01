@@ -16,7 +16,7 @@ export default function HomePage() {
 
   const handleSelectService = (service: ServiceItem) => {
     setSelectedPrompt(
-      `Kak, mau tanya detail paket ${service.name} (${service.price}), estimasinya berapa hari dan cocok buat bahan apa saja?`
+      `Kak, mau tanya detail paket ${service.name} (${service.startingPrice}, estimasi ${service.duration}), cocoknya untuk bahan sepatu apa saja?`
     );
   };
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Check, Clock, ChatCircleDots } from "@phosphor-icons/react";
+import { Clock, ChatCircleDots, Lightning } from "@phosphor-icons/react";
 import { SERVICES, ServiceItem } from "@/lib/services";
 
 interface CatalogProps {
@@ -13,28 +13,29 @@ export default function Catalog({ onSelectService }: CatalogProps) {
     <section id="katalog" className="w-full bg-[#FFFFFF] py-14 md:py-20 border-b border-[#DDDDDD]">
       <div className="max-w-7xl mx-auto px-5 md:px-10">
         {/* Section Header */}
-        <div className="max-w-2xl mb-10 md:mb-12">
+        <div className="max-w-3xl mb-10 md:mb-12">
           <p className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#960101]">
-            Katalog Layanan &amp; Estimasi Harga
+            Price List Resmi dr.shoezclean
           </p>
           <h2 className="font-display text-3xl md:text-4xl font-bold text-[#000000] mt-2 tracking-[-0.03em]">
-            Pilihan Perawatan Sesuai Kebutuhan Sepatu Anda
+            Pilihan Perawatan &amp; Daftar Tarif Lengkap
           </h2>
           <p className="mt-3 text-sm md:text-base text-[#555555]">
-            Tarif transparan dan pasti tanpa biaya tambahan tersembunyi.
-            Pembayaran dilakukan langsung di kasir workshop setelah sepatu dicek.
+            Tarif transparan mulai dari paket Regular hingga Express 1 Hari selesai,
+            serta kategori khusus Silver, Gold, Platinum, dan White Shoes. Pembayaran
+            dilakukan langsung di kasir workshop.
           </p>
         </div>
 
-        {/* 4-Column Pricing Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+        {/* 3-Column x 2-Row Balanced Pricing Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
           {SERVICES.map((service, idx) => (
             <motion.article
               key={service.id}
               initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.3, delay: idx * 0.05, ease: "easeOut" }}
+              transition={{ duration: 0.3, delay: idx * 0.04, ease: "easeOut" }}
               whileHover={{ y: -4 }}
               className={`rounded-xl p-6 flex flex-col justify-between bg-[#FFFFFF] transition-colors duration-200 ${
                 service.bestSeller
@@ -43,15 +44,22 @@ export default function Catalog({ onSelectService }: CatalogProps) {
               }`}
             >
               <div>
-                {/* Badge row */}
-                <div className="min-h-[28px] mb-3 flex items-center justify-between">
-                  {service.bestSeller ? (
+                {/* Top Badge Row */}
+                <div className="min-h-[28px] mb-3 flex items-center justify-between gap-2">
+                  <span className="inline-block bg-[#F7F7F7] border border-[#DDDDDD] text-[#000000] text-[10px] font-bold tracking-[0.1em] uppercase px-2.5 py-1 rounded">
+                    {service.shortLabel}
+                  </span>
+
+                  {service.bestSeller && (
                     <span className="inline-block bg-[#960101] text-[#FFFFFF] text-[10px] font-bold tracking-[0.12em] uppercase px-2.5 py-1 rounded">
                       Best Seller
                     </span>
-                  ) : (
-                    <span className="inline-block bg-[#F7F7F7] border border-[#DDDDDD] text-[#000000] text-[10px] font-bold tracking-[0.1em] uppercase px-2.5 py-1 rounded">
-                      {service.shortLabel}
+                  )}
+
+                  {service.express && (
+                    <span className="inline-flex items-center gap-1 bg-[#000000] text-[#FFFFFF] text-[10px] font-bold tracking-[0.1em] uppercase px-2.5 py-1 rounded">
+                      <Lightning size={11} weight="bold" className="text-[#FFFFFF]" />
+                      <span>1 Hari</span>
                     </span>
                   )}
                 </div>
@@ -64,27 +72,26 @@ export default function Catalog({ onSelectService }: CatalogProps) {
                   {service.description}
                 </p>
 
-                {/* Price & Duration */}
-                <div className="mt-5 pt-4 border-t border-[#EEEEEE]">
-                  <p className="font-display text-3xl font-bold text-[#960101] tracking-[-0.03em]">
-                    {service.price}
+                {/* Starting Price & Duration */}
+                <div className="mt-5 pt-4 border-t border-[#EEEEEE] flex items-baseline justify-between gap-2">
+                  <p className="font-display text-2xl md:text-3xl font-bold text-[#960101] tracking-[-0.03em]">
+                    {service.startingPrice}
                   </p>
-                  <div className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-[#000000]">
-                    <Clock size={15} weight="bold" className="text-[#960101]" />
-                    <span>Estimasi: {service.duration}</span>
+                  <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#000000] bg-[#F7F7F7] border border-[#DDDDDD] px-2.5 py-1 rounded">
+                    <Clock size={14} weight="bold" className="text-[#960101]" />
+                    <span>{service.duration}</span>
                   </div>
                 </div>
 
-                {/* Details Checklist */}
-                <ul className="mt-5 space-y-2.5 border-t border-[#EEEEEE] pt-4">
-                  {service.details.map((detail) => (
-                    <li key={detail} className="flex items-start gap-2 text-xs text-[#333333]">
-                      <Check
-                        size={15}
-                        weight="bold"
-                        className="text-[#960101] shrink-0 mt-0.5"
-                      />
-                      <span>{detail}</span>
+                {/* Tier Breakdown List */}
+                <ul className="mt-4 space-y-2 border-t border-[#EEEEEE] pt-4">
+                  {service.tiers.map((tier) => (
+                    <li
+                      key={tier.label}
+                      className="flex items-center justify-between text-xs md:text-sm py-1 border-b border-[#F4F4F4] last:border-b-0"
+                    >
+                      <span className="font-medium text-[#333333]">{tier.label}</span>
+                      <span className="font-bold text-[#000000]">{tier.price}</span>
                     </li>
                   ))}
                 </ul>
@@ -92,9 +99,6 @@ export default function Catalog({ onSelectService }: CatalogProps) {
 
               {/* Card Action */}
               <div className="mt-6 pt-4 border-t border-[#EEEEEE]">
-                <p className="text-[11px] font-semibold text-[#555555] mb-3">
-                  Cocok untuk: <span className="text-[#000000]">{service.materials}</span>
-                </p>
                 <button
                   type="button"
                   onClick={() => onSelectService?.(service)}

@@ -1,6 +1,6 @@
 "use client";
 
-import { InstagramLogo, MapPin, WhatsappLogo } from "@phosphor-icons/react";
+import { InstagramLogo, MapPin, WhatsappLogo, TiktokLogo } from "@phosphor-icons/react";
 import { BUSINESS_INFO } from "@/lib/services";
 
 export default function Footer() {
@@ -45,7 +45,7 @@ export default function Footer() {
               </li>
               <li>
                 <a href="#katalog" className="hover:text-[#960101] transition-colors">
-                  Katalog Layanan
+                  Katalog &amp; Pricelist
                 </a>
               </li>
               <li>
@@ -59,7 +59,7 @@ export default function Footer() {
           {/* Contact & Address Column */}
           <div className="md:col-span-4">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#960101] mb-3">
-              Outlet &amp; Kontak
+              Outlet &amp; Kontak Resmi
             </p>
             <div className="space-y-3 text-sm text-[#CCCCCC]">
               <div className="flex items-start gap-2.5">
@@ -67,9 +67,9 @@ export default function Footer() {
                 <span>{BUSINESS_INFO.address}</span>
               </div>
               <p className="text-xs font-bold text-[#FFFFFF]">
-                Buka Setiap Hari: {BUSINESS_INFO.hours}
+                Buka Setiap Hari: {BUSINESS_INFO.hours} · WA: {BUSINESS_INFO.whatsappDisplay}
               </p>
-              <div className="pt-2 flex items-center gap-3">
+              <div className="pt-2 flex flex-wrap items-center gap-2.5">
                 <a
                   href={BUSINESS_INFO.instagramUrl}
                   target="_blank"
@@ -80,13 +80,22 @@ export default function Footer() {
                   <span>{BUSINESS_INFO.instagram}</span>
                 </a>
                 <a
+                  href={BUSINESS_INFO.tiktokUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 bg-[#FFFFFF] text-[#000000] hover:bg-[#960101] hover:text-[#FFFFFF] px-3 py-2 rounded-md text-xs font-bold transition-colors"
+                >
+                  <TiktokLogo size={16} weight="bold" />
+                  <span>TikTok</span>
+                </a>
+                <a
                   href={waLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 bg-[#960101] text-[#FFFFFF] hover:bg-[#750101] px-3 py-2 rounded-md text-xs font-bold transition-colors"
                 >
                   <WhatsappLogo size={16} weight="bold" />
-                  <span>WhatsApp</span>
+                  <span>{BUSINESS_INFO.whatsappDisplay}</span>
                 </a>
               </div>
             </div>
