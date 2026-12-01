@@ -9,7 +9,11 @@ interface ChatMessage {
   content: string;
 }
 
-const GEMINI_MODEL = "gemini-4-hydrogen";
+const GEMINI_MODEL_CANDIDATES = [
+  "gemini-3.5-flash-lite",
+  "gemini-4-hydrogen",
+  "gemini-3.1-flash-lite",
+];
 
 const SYSTEM_INSTRUCTION = `Kamu adalah AI Receptionist resmi ${BUSINESS_INFO.brand} di Kabupaten Gowa, Sulawesi Selatan (beroperasi 24 jam nonstop).
 Aturan WAJIB:
@@ -183,7 +187,7 @@ async function runGeminiWithMcpTools(
   rawMessage: string,
   normalizedQuery: string,
   history: ChatMessage[]
-): Promise<{ reply: string; toolsUsed: string[] } | null> {
+): Promise<{ reply: string; toolsUsed: string[]; model: string } | null> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return null;
 
@@ -197,7 +201,7 @@ async function runGeminiWithMcpTools(
     parameters: tool.inputSchema,
   }));
 
-  const steps: Interactions.Step[] = history.slice(-4).map((m) => ({
+  const baseSteps: Interactions.Step[] = history.slice(-4).map((m) => ({
     type: m.role === "assistant" ? "model_output" : "user_input",
     content: [{ type: "text", text: m.content }],
   }));
@@ -207,52 +211,59 @@ async function runGeminiWithMcpTools(
       ? `${rawMessage}\n\n[Catatan Normalisasi Typo/Singkatan: "${normalizedQuery}"]`
       : rawMessage;
 
-  steps.push({
+  baseSteps.push({
     type: "user_input",
     content: [{ type: "text", text: enrichedUserText }],
   });
 
-  const toolsUsed: string[] = [];
+  for (const model of GEMINI_MODEL_CANDIDATES) {
+    try {
+      const steps: Interactions.Step[] = [...baseSteps];
+      const toolsUsed: string[] = [];
 
-  // Up to 3 tool-calling turns (per official Interactions SDK pattern)
-  for (let round = 0; round < 3; round++) {
-    const interaction = await ai.interactions.create({
-      model: GEMINI_MODEL,
-      input: steps,
-      system_instruction: SYSTEM_INSTRUCTION,
-      tools: geminiTools,
-      store: false,
-      generation_config: {
-        temperature: 0.3,
-        max_output_tokens: 450,
-      },
-    });
+      // Up to 3 tool-calling turns (per official Interactions SDK pattern)
+      for (let round = 0; round < 3; round++) {
+        const interaction = await ai.interactions.create({
+          model,
+          input: steps,
+          system_instruction: SYSTEM_INSTRUCTION,
+          tools: geminiTools,
+          store: false,
+          generation_config: {
+            temperature: 0.3,
+            max_output_tokens: 450,
+          },
+        });
 
-    if (interaction.steps) {
-      steps.push(...interaction.steps);
-    }
+        if (interaction.steps) {
+          steps.push(...interaction.steps);
+        }
 
-    const functionCalls = (interaction.steps || []).filter(
-      (s): s is Interactions.FunctionCallStep => s.type === "function_call"
-    );
+        const functionCalls = (interaction.steps || []).filter(
+          (s): s is Interactions.FunctionCallStep => s.type === "function_call"
+        );
 
-    if (functionCalls.length === 0) {
-      const textOut = interaction.output_text?.trim();
-      if (textOut) {
-        return { reply: textOut, toolsUsed };
+        if (functionCalls.length === 0) {
+          const textOut = interaction.output_text?.trim();
+          if (textOut) {
+            return { reply: textOut, toolsUsed, model };
+          }
+          break;
+        }
+
+        for (const fc of functionCalls) {
+          toolsUsed.push(fc.name);
+          const toolResult = executeMcpTool(fc.name, fc.arguments || {});
+          steps.push({
+            type: "function_result",
+            name: fc.name,
+            call_id: fc.id,
+            result: JSON.stringify(toolResult),
+          });
+        }
       }
-      return null;
-    }
-
-    for (const fc of functionCalls) {
-      toolsUsed.push(fc.name);
-      const toolResult = executeMcpTool(fc.name, fc.arguments || {});
-      steps.push({
-        type: "function_result",
-        name: fc.name,
-        call_id: fc.id,
-        result: JSON.stringify(toolResult),
-      });
+    } catch (err) {
+      console.warn(`Model ${model} unavailable, trying next fallback:`, err);
     }
   }
 
@@ -292,7 +303,7 @@ export async function POST(req: NextRequest) {
           corrections: norm.corrections,
           toolsUsed: geminiResult.toolsUsed,
           showPricelist,
-          engine: "gemini-4-hydrogen+mcp",
+          engine: `${geminiResult.model}+mcp`,
         });
       }
     } catch (err) {
