@@ -30,6 +30,20 @@ const QUICK_PROMPTS = [
   "sol kuning bs bersih?",
 ];
 
+function renderFormattedText(content: string) {
+  const parts = content.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong key={i} className="font-bold">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <span key={i}>{part}</span>;
+  });
+}
+
 interface ChatbotProps {
   externalPrompt?: string | null;
   onClearExternalPrompt?: () => void;
@@ -275,10 +289,10 @@ export default function Chatbot({
             transition={{ duration: 0.25, ease: "easeOut" }}
             role="dialog"
             aria-label="Asisten AI dr.shoezclean"
-            className="fixed bottom-20 right-4 left-4 sm:left-auto sm:right-5 sm:w-[440px] z-50 bg-[#FFFFFF] border-2 border-[#000000] rounded-2xl overflow-hidden flex flex-col max-h-[80vh]"
+            className="fixed bottom-20 right-4 left-4 sm:left-auto sm:right-5 sm:w-[440px] z-50 bg-[#FFFFFF] border-2 border-[#000000] rounded-2xl overflow-hidden flex flex-col h-[580px] max-h-[82vh]"
           >
             {/* Header */}
-            <div className="bg-[#960101] text-[#FFFFFF] px-4 py-3.5 flex items-center justify-between border-b-2 border-[#000000]">
+            <div className="shrink-0 bg-[#960101] text-[#FFFFFF] px-4 py-3.5 flex items-center justify-between border-b-2 border-[#000000]">
               <div className="flex items-center gap-2.5">
                 <Robot size={20} weight="bold" />
                 <div>
@@ -313,7 +327,7 @@ export default function Chatbot({
             {/* Messages Container */}
             <div
               ref={scrollRef}
-              className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#FFFFFF] min-h-[280px]"
+              className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3 bg-[#FFFFFF]"
             >
               {messages.map((msg) => (
                 <div
@@ -341,7 +355,9 @@ export default function Chatbot({
                         : "bg-[#F7F7F7] border border-[#DDDDDD] text-[#000000]"
                     }`}
                   >
-                    {msg.content}
+                    {msg.role === "assistant"
+                      ? renderFormattedText(msg.content)
+                      : msg.content}
                   </div>
 
                   {/* Embedded Interactive Pricelist Menu inside Bot */}
@@ -426,11 +442,11 @@ export default function Chatbot({
             </div>
 
             {/* Quick Suggestion Chips */}
-            <div className="px-3 py-2 bg-[#F7F7F7] border-t border-[#DDDDDD] flex gap-2 overflow-x-auto">
+            <div className="shrink-0 px-3 py-2.5 bg-[#F7F7F7] border-t border-[#DDDDDD] flex flex-wrap gap-1.5">
               <button
                 type="button"
                 onClick={showInteractivePricelist}
-                className="shrink-0 inline-flex items-center gap-1 bg-[#960101] border border-[#000000] hover:bg-[#750101] text-[#FFFFFF] text-[11px] font-bold px-2.5 py-1 rounded-md transition-colors duration-150"
+                className="inline-flex items-center gap-1 bg-[#960101] border border-[#000000] hover:bg-[#750101] text-[#FFFFFF] text-[11px] font-bold px-2.5 py-1 rounded-md transition-colors duration-150"
               >
                 <Tag size={12} weight="bold" />
                 <span>Lihat Pricelist</span>
@@ -440,7 +456,7 @@ export default function Chatbot({
                   key={q}
                   type="button"
                   onClick={() => sendMessage(q)}
-                  className="shrink-0 bg-[#FFFFFF] border border-[#000000] hover:bg-[#960101] hover:border-[#960101] hover:text-[#FFFFFF] text-[#000000] text-[11px] font-bold px-2.5 py-1 rounded-md transition-colors duration-150"
+                  className="bg-[#FFFFFF] border border-[#000000] hover:bg-[#960101] hover:border-[#960101] hover:text-[#FFFFFF] text-[#000000] text-[11px] font-bold px-2.5 py-1 rounded-md transition-colors duration-150"
                 >
                   {q}
                 </button>
@@ -450,7 +466,7 @@ export default function Chatbot({
             {/* Input Form */}
             <form
               onSubmit={handleSubmit}
-              className="p-3 bg-[#FFFFFF] border-t-2 border-[#000000] flex items-center gap-2"
+              className="shrink-0 p-3 bg-[#FFFFFF] border-t-2 border-[#000000] flex items-center gap-2"
             >
               <input
                 type="text"
