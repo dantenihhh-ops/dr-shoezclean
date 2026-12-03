@@ -81,7 +81,7 @@ export default function BeforeAfter() {
         >
           {/* Base Layer: AFTER (Clean Shoe - Right Side Visible) */}
           <img
-            src="/images/shoe-after.jpg"
+            src="/images/shoe-after.png"
             alt="Sepatu sesudah dicuci dr.shoezclean"
             draggable={false}
             className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
@@ -95,7 +95,7 @@ export default function BeforeAfter() {
             }}
           >
             <img
-              src="/images/shoe-before.jpg"
+              src="/images/shoe-before.png"
               alt="Sepatu sebelum dicuci penuh noda dan sol kuning"
               draggable={false}
               className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
